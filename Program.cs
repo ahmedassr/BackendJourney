@@ -1,40 +1,30 @@
-﻿int a = 10;
-int b = a;
+﻿using BackendJourney.Handlers;
+using BackendJourney.Jobs;
+using BackendJourney.Queues;
 
-b = 20;
+var emailHandler = new EmailJobHandler();
+var reportHandler = new ReportJobHandler();
 
-Console.WriteLine($"a = {a}");
-Console.WriteLine($"b = {b}");
+var emailJob = new Job(emailHandler);
+var reportJob = new Job(reportHandler);
 
-var order1 = new Order { Status = "Pending" };
-var order2 = order1;
+emailJob.Execute();
+reportJob.Execute();
 
-ChangeNumber(a);
+IJobHandler handler = emailHandler;
 
-Console.WriteLine($"a after ChangeNumber = {a}");
+Console.WriteLine(handler.GetType().Name);
 
-ChangeOrder(order1);
+var queue = new JobQueue<Job>();
 
-Console.WriteLine($"order1.Status after ChangeOrder = {order1.Status}");
+queue.Enqueue(emailJob);
+queue.Enqueue(reportJob);
 
-order2.Status = "Completed";
+var queuedJob = queue.Dequeue();
 
-Console.WriteLine($"order1.Status = {order1.Status}");
-Console.WriteLine($"order2.Status = {order2.Status}");
+queuedJob.Execute();
 
+IEnumerable<EmailJobHandler> emailHandlers =
+    new List<EmailJobHandler>();
 
-
-static void ChangeNumber(int number)
-{
-    number = 100;
-}
-
-static void ChangeOrder(Order order)
-{
-    order.Status = "Cancelled";
-}
-
-class Order
-{
-    public string Status { get; set; } = "";
-}
+IEnumerable<IJobHandler> handlers = emailHandlers;
